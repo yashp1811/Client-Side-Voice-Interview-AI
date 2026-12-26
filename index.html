@@ -60,7 +60,7 @@
 
   <div>
     <span class="metric" id="status">Status: loading</span>
-    <span class="metric" id="latency">Inference: -- ms</span>
+    <span class="metric" id="latency">Summary time: -- ms</span>
   </div>
 
   <script>
@@ -90,7 +90,7 @@
       if (e.data.type === "result") {
         summaryEl.innerText = e.data.summary;
         latencyEl.innerText =
-          `Inference: ${e.data.latency.toFixed(1)} ms`;
+          `Summary time: ${e.data.latency.toFixed(1)} ms`;
 
         if (e.data.filler) {
           speak(e.data.filler);
@@ -135,7 +135,7 @@
       }
     };
 
-    recognition.onresult = e => {
+    if (recognition) recognition.onresult = e => {
       const lastResult = e.results[e.results.length - 1];
       if (!lastResult.isFinal) return;
 

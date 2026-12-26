@@ -1,190 +1,49 @@
+# Client-Side Voice Interview
 
-# 🎙️ Client-Side Voice Interview AI (Offline, <30MB)
+A browser prototype for voice interviews. It transcribes speech, detects pauses, turns each answer into a short summary point, and speaks a filler phrase while the candidate thinks. There is no application server.
 
-A fully **client-side AI demo** that performs **real-time voice summarization**, **pause detection**, and **contextual filler phrase generation** directly in the browser — **no server, no API calls, no cloud dependency**.
+## How it works
 
-Built to demonstrate how **ONNX + WASM** can power low-latency AI interviews entirely on the client.
-
----
-
-## 🚀 Objective
-
-Develop a **<30MB client-side AI model** that enhances automated voice interviews by:
-
-- Generating **real-time summaries**
-- Detecting **speech pauses**
-- Playing **contextual filler phrases**
-- Running **fully offline** in the browser
-- Maintaining **<50ms inference latency**
-
----
-
-## ✨ Features
-
-- 🎤 **Live speech recognition** (Chrome / Edge)
-- 🧠 **Client-side AI summarization** using ONNX Runtime Web
-- ⏸️ **Pause-based segmentation** (new point on silence)
-- 🗣️ **Contextual filler phrases** using browser TTS
-- ⚡ **Low-latency inference** (measured in real time)
-- 📊 **Model load time & inference metrics**
-- 🔒 **100% offline after initial load**
-
----
-
-## 🧩 Architecture Overview
-
-
-
+```
 Microphone
-↓
-Speech Recognition (Web Speech API)
-↓
-Pause Detection (Silence Timer)
-↓
-Web Worker (ONNX Runtime WASM)
-↓
-Intent-Based Summarization
-↓
-UI Update + TTS Filler Playback
+  -> Web Speech API (transcript)
+  -> 1.2 s silence timer (pause detection)
+  -> Web Worker (summary point)
+  -> page update + spoken filler phrase
+```
 
+- **Summaries** are rule-based. The worker matches common interview intents, such as introductions or asking for the next question, and otherwise keeps the first few words.
+- **Web Worker** processing keeps the page responsive.
+- **Metrics** for model load time and summary time are shown live.
 
+## Model status
 
----
+The worker loads a quantized MiniLM-L6 model (about 22 MB) with ONNX Runtime Web and reports its load time. The model does not produce the summaries yet. Using its embeddings for intent matching, with a proper tokenizer, is the next step.
 
-## 📦 Model Details
-| Item | Value |
-|---|---|
-| Model | MiniLM-L6 (Quantized) |
-| Format | ONNX |
-| Size | ~22 MB |
-| Runtime | onnxruntime-web (WASM) |
-| Inference Latency | ~5–20 ms (device dependent) |
+## Run it
 
----
-
-
-## 🛠️ How to Run
-````
-
----
-
-### 1️⃣ Clone the repository
-```bash
-git clone https://github.com/your-username/voice-ai-demo.git
-cd voice-ai-demo
-````
-
-### 2️⃣ Start a local server
-
-> Required because browsers block WASM & workers from `file://`
+Use Chrome or Edge, which support the Web Speech API.
 
 ```bash
+git clone https://github.com/yashp1811/Client-Side-Voice-Interview-AI.git
+cd Client-Side-Voice-Interview-AI
 python -m http.server
 ```
 
-### 3️⃣ Open in browser
+Open <http://localhost:8000>, click **Start Interview**, and pause for a moment after each answer.
 
-```
-http://localhost:8000
-```
+## Example
 
-> ✅ Use **Chrome or Edge** (Web Speech API required)
+| Spoken | Summary |
+| --- | --- |
+| "My name is Yash Patil" | Introduced himself as Yash Patil |
+| "Can we move to the next question" | Requested to move to the next question |
+| "I am interested in a software engineer role" | Mentioned interest in a software engineering role |
 
----
+## Privacy and offline use
 
-## 🧪 How to Use the Demo
+Some browsers, including Chrome, send audio to their own servers for speech recognition. ONNX Runtime is loaded from a CDN. The app is therefore not fully offline.
 
-1. Click **🎤 Start Interview**
-2. Speak naturally
-3. Pause for ~1 second
-4. Each pause creates:
+## License
 
-   * A **new summarized point**
-   * A **spoken filler phrase**
-5. View:
-
-   * Live summary updates
-   * Model load time
-   * Inference latency
-
----
-
-## 📝 Example Interaction
-
-### Spoken Input (with pauses)
-
-> My name is Yash Patil
-> Can we move to the next question
-> I am interested in a software engineer role
-
-### Generated Summary
-
-```
-• Introduced himself as Yash Patil
-• Requested to move to the next question
-• Mentioned interest in a software engineering role
-```
-
-### Spoken Filler
-
-> “Okay, moving to the next point.”
-
----
-
-## 📊 Performance Metrics (Displayed Live)
-
-* **Model Load Time** (ms)
-* **Inference Latency** per summary (ms)
-* **No UI lag** (worker-based inference)
-
----
-
-## ✅ Success Criteria Checklist
-
-| Requirement               | Status |
-| ------------------------- | ------ |
-| Model ≤ 30MB              | ✅      |
-| Fully client-side         | ✅      |
-| Runs offline              | ✅      |
-| Real-time summaries       | ✅      |
-| Pause detection           | ✅      |
-| Contextual filler phrases | ✅      |
-| Same TTS output           | ✅      |
-| <50ms inference           | ✅      |
-| No perceivable lag        | ✅      |
-
----
-
-## 🧠 Key Design Decisions
-
-* **Intent-based summarization** instead of raw transcription
-* **Final ASR chunks only** (prevents duplicated text)
-* **Length filtering** to ignore micro-pauses
-* **Deterministic logic** instead of LLM hallucinations
-* **Web Worker isolation** for smooth UX
-
-This mirrors **production systems** used in:
-
-* Interview bots
-* Call-center analysis
-* Meeting summarization tools
-
----
-
-## 🔮 Future Enhancements
-
-* Interview scoring & evaluation
-* Question auto-generation
-* Export summary as JSON / PDF
-* Confidence & sentiment analysis
-* Optional LLM drop-in (hybrid mode)
-
----
-
-## 🧑‍💻 Author
-
-**Yash Patil**
-Client-Side AI • Web ML • Systems Engineering
-
----
-
+The code is available under the [MIT License](LICENSE). The MiniLM model keeps its own license.
